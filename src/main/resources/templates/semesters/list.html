@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Manage Semesters')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+<div id="main-content">
+  <header th:replace="~{fragments/layout :: topbar('Manage Semesters')}"></header>
+  <div class="page-body">
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show py-2" role="alert">
+        <i class="bi bi-check-circle me-1"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show py-2" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <small class="text-muted">
+                <strong th:text="${#lists.size(semesters)}">0</strong> semester(s) defined
+            </small>
+            <span th:if="${activeSemester != null}" class="ms-3">
+                <i class="bi bi-check-circle-fill text-success me-1"></i>
+                Active: <strong th:text="${activeSemester.name}"></strong>
+            </span>
+            <span th:if="${activeSemester == null}" class="ms-3 text-warning">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                <strong>No semester is currently active!</strong>
+            </span>
+        </div>
+        <a th:href="@{/admin/semesters/create}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>New Semester
+        </a>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="width:45%;">Semester Name</th>
+                        <th style="width:15%;">Status</th>
+                        <th style="width:20%;">Created</th>
+                        <th style="width:15%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(semesters)}">
+                        <td colspan="5" class="text-center text-muted py-4">
+                            <i class="bi bi-calendar-x fs-4 d-block mb-2"></i>No semesters defined yet.
+                        </td>
+                    </tr>
+                    <tr th:each="s : ${semesters}"
+                        th:classappend="${s.active} ? 'table-success' : ''">
+                        <td th:text="${s.id}"></td>
+                        <td>
+                            <strong th:text="${s.name}"></strong>
+                            <span th:if="${s.active}" class="badge bg-success ms-2">CURRENT</span>
+                        </td>
+                        <td>
+                            <span th:if="${s.active}"  class="role-badge role-CREATOR">Active</span>
+                            <span th:unless="${s.active}" class="role-badge role-VIEWER">Inactive</span>
+                        </td>
+                        <td>
+                            <small class="text-muted"
+                                   th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy')}"></small>
+                        </td>
+                        <td style="white-space: nowrap;">
+                            <!-- Set Active -->
+                            <form th:if="${!s.active}"
+                                  th:action="@{/admin/semesters/{id}/set-active(id=${s.id})}"
+                                  method="post" style="display:inline"
+                                  onsubmit="return confirm('Set this as the active semester?')">
+                                <button type="submit" class="btn btn-success btn-sm me-1"
+                                        title="Set Active">
+                                    <i class="bi bi-check-circle"></i>
+                                </button>
+                            </form>
+                            <!-- Edit -->
+                            <a th:href="@{/admin/semesters/{id}/edit(id=${s.id})}"
+                               class="btn btn-warning btn-sm me-1">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <!-- Delete -->
+                            <form th:action="@{/admin/semesters/{id}/delete(id=${s.id})}"
+                                  method="post" style="display:inline"
+                                  onsubmit="return confirm('Delete this semester?')">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-3">
+        <i class="bi bi-info-circle me-2"></i>
+        <strong>How semesters work:</strong> Click the
+        <span class="badge bg-success"><i class="bi bi-check-circle"></i></span>
+        button to set a semester as the <em>current</em> one. All new support records
+        will be automatically tagged to the active semester. Only one semester can be
+        active at a time — activating a new one deactivates the previous one.
+    </div>
+
+  </div><!-- /page-body -->
+</div><!-- /main-content -->
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

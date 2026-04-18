@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Semester' : 'New Semester')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+<div id="main-content">
+  <header th:replace="~{fragments/layout :: topbar(${isEdit} ? 'Edit Semester' : 'New Semester')}"></header>
+  <div class="page-body">
+
+    <div class="card" style="max-width: 600px;">
+        <div class="card-header-dark">
+            <i class="bi bi-calendar-event me-2"></i>
+            <span th:text="${isEdit} ? 'Edit Semester' : 'Create New Semester'"></span>
+        </div>
+        <div class="card-body">
+            <form th:action="${isEdit} ? @{/admin/semesters/{id}/edit(id=${semester.id})} : @{/admin/semesters/create}"
+                  th:object="${semester}" method="post" novalidate>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Semester Name <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control"
+                           th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                           placeholder="e.g. Spring 2026 / Fall 2025 / Semester 1 2026"
+                           maxlength="150"/>
+                    <div class="form-text">Choose a descriptive name for the semester.</div>
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+
+                <hr class="my-3"/>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-floppy me-1"></i>
+                        <span th:text="${isEdit} ? 'Update Semester' : 'Create Semester'"></span>
+                    </button>
+                    <a th:href="@{/admin/semesters}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-3" style="max-width: 600px;">
+        <i class="bi bi-lightbulb me-2"></i>
+        After creating, go back to the list and click the
+        <span class="badge bg-success"><i class="bi bi-check-circle"></i></span>
+        button to set this semester as the current active one.
+    </div>
+
+  </div>
+</div>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

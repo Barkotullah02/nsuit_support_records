@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Department' : 'Create Department')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+<div id="main-content">
+  <header th:replace="~{fragments/layout :: topbar(${isEdit} ? 'Edit Department' : 'Create Department')}"></header>
+  <div class="page-body">
+
+    <div class="card" style="max-width: 600px;">
+        <div class="card-header-dark">
+            <i class="bi bi-building me-2"></i>
+            <span th:text="${isEdit} ? 'Edit Department' : 'New Department'">Department Form</span>
+        </div>
+        <div class="card-body">
+            <form th:action="${isEdit} ? @{/admin/departments/{id}/edit(id=${department.id})} : @{/admin/departments/create}"
+                  th:object="${department}" method="post" novalidate>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Department Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control"
+                           th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                           placeholder="e.g. IT Support, Network Team"/>
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea class="form-control" th:field="*{description}"
+                              rows="3" placeholder="Optional description of the department"></textarea>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" th:field="*{active}" id="activeCheck"/>
+                    <label class="form-check-label" for="activeCheck">Active</label>
+                </div>
+
+                <hr class="my-3"/>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-floppy me-1"></i>
+                        <span th:text="${isEdit} ? 'Update' : 'Create'">Save</span>
+                    </button>
+                    <a th:href="@{/admin/departments}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+  </div><!-- /page-body -->
+</div><!-- /main-content -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

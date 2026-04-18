@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${pageTitle} + ' – IT Support'">IT Support</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous"/>
+  <style>
+    :root {
+      --cream:         #fefae0;
+      --peach:         #f7ede2;
+      --gray-border:   #d9d9d9;
+      --sidebar-bg:    #2c1f14;
+      --sidebar-hover: #3d2b1a;
+      --accent:        #c9963e;
+      --accent-dark:   #a87d2e;
+      --text-main:     #2c2416;
+      --text-muted:    #7a6550;
+      --radius:        .55rem;
+      --shadow:        0 2px 10px rgba(44,32,20,.09);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: .925rem;
+      background: var(--cream);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    /* ─ Sidebar ─ */
+    #sidebar {
+      position: fixed; top: 0; left: 0;
+      width: 230px; height: 100vh;
+      background: var(--sidebar-bg);
+      display: flex; flex-direction: column;
+      z-index: 200; overflow-y: auto;
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: .6rem;
+      padding: 1.15rem 1.2rem .95rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-brand .brand-icon {
+      width: 36px; height: 36px; border-radius: .4rem;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; color: #fff; flex-shrink: 0;
+    }
+    .sidebar-brand .brand-title { font-size: .9rem; font-weight: 700; color: #fff; display: block; }
+    .sidebar-brand .brand-sub   { font-size: .66rem; color: rgba(255,255,255,.38); letter-spacing: .05em; text-transform: uppercase; }
+    .sidebar-section {
+      font-size: .65rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .1em; color: rgba(255,255,255,.28);
+      padding: 1rem 1.2rem .3rem;
+    }
+    .sidebar-nav { list-style: none; padding: 0 .5rem; margin: 0 0 .25rem; }
+    .sidebar-nav a {
+      display: flex; align-items: center; gap: .55rem;
+      padding: .52rem .75rem; border-radius: .4rem;
+      color: rgba(255,255,255,.6); text-decoration: none;
+      font-size: .86rem; font-weight: 500;
+      transition: background .15s, color .15s;
+    }
+    .sidebar-nav a i { font-size: .95rem; flex-shrink: 0; }
+    .sidebar-nav a:hover { background: var(--sidebar-hover); color: #fff; }
+    .sidebar-nav a.active { background: rgba(201,150,62,.18); color: var(--accent); }
+    .sidebar-footer {
+      margin-top: auto; padding: .9rem 1.2rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-footer .user-name { font-size: .82rem; font-weight: 600; color: #fff; }
+    .sidebar-footer .user-role { font-size: .7rem; color: rgba(255,255,255,.38); margin-top: .1rem; }
+    /* ─ Layout ─ */
+    #main-content { margin-left: 230px; min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      background: #fff; border-bottom: 1px solid var(--gray-border);
+      padding: .8rem 1.75rem;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-title { font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0; }
+    .topbar-user { display: flex; align-items: center; gap: .45rem; font-size: .83rem; color: var(--text-muted); font-weight: 500; }
+    .btn-logout {
+      border: 1.5px solid var(--gray-border); background: transparent;
+      color: var(--text-muted); padding: .3rem .8rem;
+      border-radius: var(--radius); font-size: .8rem; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: .35rem;
+      transition: all .15s; text-decoration: none;
+    }
+    .btn-logout:hover { background: #fef3d0; color: var(--text-main); border-color: var(--accent); }
+    .page-body { padding: 1.6rem 1.75rem; flex: 1; }
+    /* ─ Badges ─ */
+    .role-badge { display: inline-block; padding: .22rem .6rem; border-radius: 2rem; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .role-VIEWER      { background: #f3f4f6; color: #4b5563; }
+    .role-CREATOR     { background: #dbeafe; color: #1d4ed8; }
+    .role-SUPER_ADMIN { background: #fef3e2; color: #c9963e; }
+    .status-badge { display: inline-block; padding: .25rem .65rem; border-radius: 2rem; font-size: .7rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+    /* Status badge colours are applied via th:style inline using statusMap — no static per-status CSS needed */
+    .serial-pill { background: var(--accent); color: #fff; }
+    /* ─ Cards ─ */
+    .card { background: #fff; border: 1px solid var(--gray-border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .card-header-dark { background: var(--sidebar-bg); color: #fff; padding: .7rem 1.2rem; border-radius: var(--radius) var(--radius) 0 0; font-size: .87rem; font-weight: 600; display: flex; align-items: center; gap: .5rem; }
+    .card-body { padding: 1.2rem; }
+    /* ─ Stat cards ─ */
+    .stat-card { background: #fff; border: 1px solid var(--gray-border); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: flex; align-items: center; gap: .9rem; box-shadow: var(--shadow); }
+    .stat-icon { width: 46px; height: 46px; border-radius: .45rem; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; }
+    .stat-icon.total    { background: #fef3e2; color: #c9963e; }
+    .stat-icon.open     { background: #dbeafe; color: #2563eb; }
+    .stat-icon.inprog   { background: #fef3c7; color: #d97706; }
+    .stat-icon.resolved { background: #dcfce7; color: #16a34a; }
+    .stat-icon.closed   { background: #f3f4f6; color: #6b7280; }
+    .stat-label { font-size: .72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .stat-value { font-size: 1.7rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+    /* ─ Tables ─ */
+    .table-card { background: #fff; border: 1px solid var(--gray-border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .table { margin: 0; }
+    .table thead th { background: var(--peach); color: var(--text-main); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; border-bottom: 2px solid var(--gray-border); padding: .8rem 1rem; white-space: nowrap; }
+    .table tbody td { padding: .7rem 1rem; vertical-align: middle; border-bottom: 1px solid #f5f0e8; font-size: .875rem; color: var(--text-main); }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr:hover td { background: #fffdf4; }
+    /* ─ Forms ─ */
+    .form-label { font-weight: 600; font-size: .82rem; color: var(--text-main); margin-bottom: .3rem; }
+    .form-control, .form-select { border: 1.5px solid var(--gray-border); border-radius: var(--radius); font-size: .875rem; color: var(--text-main); background: #fff; padding: .48rem .75rem; }
+    .form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,150,62,.15); outline: none; }
+    .form-control::placeholder { color: #c8bfb0; font-size: .85rem; }
+    textarea.form-control { resize: vertical; min-height: 90px; }
+    .input-group-text { background: var(--peach); border: 1.5px solid var(--gray-border); color: var(--text-muted); }
+    .invalid-feedback { font-size: .78rem; }
+    .form-text { font-size: .76rem; color: var(--text-muted); margin-top: .25rem; }
+    .form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+    /* ─ Buttons ─ */
+    .btn { border-radius: var(--radius); font-weight: 500; font-size: .85rem; padding: .42rem .9rem; transition: all .15s; }
+    .btn-primary   { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+    .btn-success   { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; border-color: #15803d; color: #fff; }
+    .btn-warning   { background: #d97706; border-color: #d97706; color: #fff; }
+    .btn-warning:hover { background: #b45309; border-color: #b45309; color: #fff; }
+    .btn-danger    { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    .btn-outline-primary { border-color: var(--accent); color: var(--accent); background: transparent; }
+    .btn-outline-primary:hover { background: var(--accent); color: #fff; }
+    .btn-outline-secondary { border-color: var(--gray-border); color: var(--text-muted); background: transparent; }
+    .btn-outline-secondary:hover { background: var(--peach); color: var(--text-main); border-color: #bbb; }
+    .btn-outline-warning { border-color: #d97706; color: #d97706; background: transparent; }
+    .btn-outline-warning:hover { background: #d97706; color: #fff; }
+    .btn-outline-danger  { border-color: #dc2626; color: #dc2626; background: transparent; }
+    .btn-outline-danger:hover  { background: #dc2626; color: #fff; }
+    .btn-sm { font-size: .78rem; padding: .28rem .62rem; }
+    /* ─ Alerts ─ */
+    .alert { border-radius: var(--radius); font-size: .855rem; border: none; }
+    .alert-success { background: #dcfce7; color: #15803d; }
+    .alert-danger  { background: #fee2e2; color: #b91c1c; }
+    /* ─ Filter bar ─ */
+    .filter-bar { background: #fff; border: 1px solid var(--gray-border); border-radius: var(--radius); padding: .9rem 1.2rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+    /* ─ Empty state ─ */
+    .empty-state { padding: 2.5rem; text-align: center; color: var(--text-muted); }
+    .empty-state i { font-size: 2.4rem; opacity: .35; display: block; margin-bottom: .6rem; }
+  </style>
+</head>
+
+<header th:fragment="topbar(pageTitle)" class="topbar">
+  <h1 class="topbar-title" th:text="${pageTitle}">Page</h1>
+  <div style="display:flex;align-items:center;gap:.75rem;">
+    <div class="topbar-user">
+      <i class="bi bi-person-circle" style="font-size:1.15rem;"></i>
+      <span sec:authentication="name">user</span>
+      <span class="role-badge role-VIEWER"      sec:authorize="hasRole('VIEWER')">Viewer</span>
+      <span class="role-badge role-CREATOR"     sec:authorize="hasRole('CREATOR')">Creator</span>
+      <span class="role-badge role-SUPER_ADMIN" sec:authorize="hasRole('SUPER_ADMIN')">Super Admin</span>
+    </div>
+    <form th:action="@{/logout}" method="post" style="margin:0;">
+      <button type="submit" class="btn-logout">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </button>
+    </form>
+  </div>
+</header>
+
+<div th:fragment="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-headset"></i></div>
+    <div>
+      <span class="brand-title">IT Support</span>
+      <span class="brand-sub">Records System</span>
+    </div>
+  </div>
+
+  <div class="sidebar-section">Main</div>
+  <ul class="sidebar-nav">
+    <li>
+      <a th:href="@{/dashboard}" th:classappend="${currentUri == '/dashboard'} ? ' active'">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-section">Records</div>
+  <ul class="sidebar-nav">
+    <li>
+      <a th:href="@{/records}" th:classappend="${#strings.startsWith(currentUri, '/records')} ? ' active'">
+        <i class="bi bi-journal-text"></i> All Records
+      </a>
+    </li>
+    <li sec:authorize="hasAnyRole('CREATOR','SUPER_ADMIN')">
+      <a th:href="@{/records/create}">
+        <i class="bi bi-plus-circle"></i> New Record
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-section">Team</div>
+  <ul class="sidebar-nav">
+    <li>
+      <a th:href="@{/team-members}" th:classappend="${currentUri == '/team-members'} ? ' active'">
+        <i class="bi bi-people-fill"></i> Team Members
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-section">Reports</div>
+  <ul class="sidebar-nav">
+    <li>
+      <a th:href="@{/reports/semester}" th:classappend="${#strings.startsWith(currentUri, '/reports')} ? ' active'">
+        <i class="bi bi-bar-chart-line"></i> Progress Report
+      </a>
+    </li>
+    <li>
+      <a th:href="@{/admin/backup}" th:classappend="${#strings.startsWith(currentUri, '/admin/backup')} ? ' active'">
+        <i class="bi bi-cloud-download"></i> Backup Data
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-section" sec:authorize="hasRole('SUPER_ADMIN')">Admin</div>
+  <ul class="sidebar-nav" sec:authorize="hasRole('SUPER_ADMIN')">
+    <li>
+      <a th:href="@{/admin/users}" th:classappend="${#strings.startsWith(currentUri, '/admin/users')} ? ' active'">
+        <i class="bi bi-people"></i> Manage Users
+      </a>
+    </li>
+    <li>
+      <a th:href="@{/admin/semesters}" th:classappend="${#strings.startsWith(currentUri, '/admin/semesters')} ? ' active'">
+        <i class="bi bi-calendar-event"></i> Manage Semesters
+      </a>
+    </li>
+    <li>
+      <a th:href="@{/admin/statuses}" th:classappend="${#strings.startsWith(currentUri, '/admin/statuses')} ? ' active'">
+        <i class="bi bi-tags"></i> Manage Statuses
+      </a>
+    </li>
+    <li>
+      <a th:href="@{/admin/issues}" th:classappend="${#strings.startsWith(currentUri, '/admin/issues')} ? ' active'">
+        <i class="bi bi-exclamation-circle"></i> Manage Issues
+      </a>
+    </li>
+    <li>
+      <a th:href="@{/admin/departments}" th:classappend="${#strings.startsWith(currentUri, '/admin/departments')} ? ' active'">
+        <i class="bi bi-building"></i> Departments
+      </a>
+    </li>
+    <li>
+      <a th:href="@{/admin/team-members}" th:classappend="${#strings.startsWith(currentUri, '/admin/team-members')} ? ' active'">
+        <i class="bi bi-people-fill"></i> Manage Team
+      </a>
+    </li>
+    <li>
+      <a th:href="@{/admin/activity}" th:classappend="${#strings.startsWith(currentUri, '/admin/activity')} ? ' active'">
+        <i class="bi bi-journal-check"></i> Activity Log
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <div style="display:flex;align-items:center;gap:.5rem;">
+      <div style="width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem;font-weight:700;flex-shrink:0;">
+        <span th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">U</span>
+      </div>
+      <div>
+        <div class="user-name" sec:authentication="name">username</div>
+        <div class="user-role">
+          <span sec:authorize="hasRole('VIEWER')">Viewer</span>
+          <span sec:authorize="hasRole('CREATOR')">Creator</span>
+          <span sec:authorize="hasRole('SUPER_ADMIN')">Super Admin</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+</html>

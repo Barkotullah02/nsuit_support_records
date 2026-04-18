@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Edit Record')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+<div id="main-content">
+  <header th:replace="~{fragments/layout :: topbar('Edit Record')}"></header>
+  <div class="page-body">
+
+    <div class="card" style="max-width: 780px;">
+        <div class="card-header-dark">
+            <i class="bi bi-pencil-square me-2"></i>
+            Edit Record <span th:text="'#' + ${record.serial}"></span>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/records/{id}/update(id=${record.serial})}"
+                  th:object="${record}" method="post" novalidate>
+
+                <!-- Hidden: preserves serial so form action is correct on validation-error re-render -->
+                <input type="hidden" th:field="*{serial}"/>
+
+                <div class="row g-3">
+                    <!-- Name -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control"
+                               th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"/>
+                        <div class="invalid-feedback" th:errors="*{name}"></div>
+                    </div>
+
+                    <!-- Student ID -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Student / Staff ID</label>
+                        <input type="text" class="form-control" th:field="*{studentId}"
+                               placeholder="e.g. STU-20241234"/>
+                    </div>
+
+                    <!-- Reference Number (immutable) -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Reference Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-secondary text-white" title="Not editable">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                            <input type="text" class="form-control bg-light text-muted fw-semibold"
+                                   th:value="*{referenceNumber}" readonly/>
+                        </div>
+                        <div class="form-text">Reference numbers are permanent and cannot be changed.</div>
+                    </div>
+
+                    <!-- Semester (immutable) -->
+                    <div class="col-md-6" th:if="${record.semester != null}">
+                        <label class="form-label fw-semibold">Semester</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="bi bi-calendar-event"></i></span>
+                            <input type="text" class="form-control bg-light" readonly
+                                   th:value="${record.semester.name}"/>
+                        </div>
+                        <div class="form-text">Semester is permanently assigned at creation time.</div>
+                    </div>
+
+                    <!-- Issue -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Issue <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control"
+                               th:field="*{issue}"
+                               th:classappend="${#fields.hasErrors('issue')} ? 'is-invalid'"
+                               autocomplete="off"
+                               id="issueInput"
+                               list="issueSuggestions"/>
+                        <datalist id="issueSuggestions"></datalist>
+                        <div class="invalid-feedback" th:errors="*{issue}"></div>
+                    </div>
+
+                    <!-- Referred To -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Referred To</label>
+                        <input type="text" class="form-control" th:field="*{referredTo}"/>
+                    </div>
+
+                    <!-- Done By -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Done By</label>
+                        <input type="text" class="form-control" th:field="*{doneBy}"/>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Status <span class="text-danger">*</span></label>
+                        <select class="form-select"
+                                th:field="*{status}"
+                                th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
+                            <option th:each="s : ${statuses}" th:value="${s.code}" th:text="${s.label}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{status}"></div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Notes</label>
+                        <textarea class="form-control" th:field="*{notes}" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <hr class="my-3"/>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-floppy me-1"></i>Update Record
+                    </button>
+                    <a th:href="@{/records/{id}(id=${record.serial})}"
+                       class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+  </div><!-- /page-body -->
+</div><!-- /main-content -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+(function() {
+  const apiUrl = /*[[@{/api/issues}]]*/ '/api/issues';
+  const input = document.getElementById('issueInput');
+  const dl    = document.getElementById('issueSuggestions');
+  if (!input || !dl) return;
+  let timer;
+  input.addEventListener('input', function () {
+    clearTimeout(timer);
+    const q = this.value.trim();
+    if (q.length < 2) { dl.innerHTML = ''; return; }
+    timer = setTimeout(() => {
+      fetch(apiUrl + '?q=' + encodeURIComponent(q))
+        .then(r => r.json())
+        .then(items => {
+          dl.innerHTML = items.map(i => '<option value="' + i + '">').join('');
+        })
+        .catch(() => {});
+    }, 200);
+  });
+})();
+</script>
+</body>
+</html>

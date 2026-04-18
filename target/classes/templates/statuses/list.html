@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Manage Statuses')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+<div id="main-content">
+  <header th:replace="~{fragments/layout :: topbar('Manage Statuses')}"></header>
+  <div class="page-body">
+
+    <!-- Flash messages -->
+    <div th:if="${successMsg}" class="alert alert-success alert-dismissible fade show py-2" role="alert">
+        <i class="bi bi-check-circle me-1"></i><span th:text="${successMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show py-2" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${errorMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <small class="text-muted">
+            <strong th:text="${#lists.size(statuses)}">0</strong> status(es) defined
+        </small>
+        <a th:href="@{/admin/statuses/create}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>New Status
+        </a>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Preview</th>
+                        <th>Code</th>
+                        <th>Label</th>
+                        <th>Badge Colours</th>
+                        <th>Order</th>
+                        <th>Active</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(statuses)}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-tags fs-4 d-block mb-2"></i>No statuses defined yet.
+                        </td>
+                    </tr>
+                    <tr th:each="s : ${statuses}">
+                        <td>
+                            <span class="status-badge"
+                                  th:style="'background: ' + ${s.badgeBg} + '; color: ' + ${s.badgeText} + ';'"
+                                  th:text="${s.label}"></span>
+                        </td>
+                        <td><code th:text="${s.code}"></code></td>
+                        <td th:text="${s.label}"></td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:.5rem;">
+                                <span th:style="'display:inline-block;width:20px;height:20px;border-radius:4px;background:' + ${s.badgeBg} + ';border:1px solid #ddd;'" title="Background"></span>
+                                <span th:style="'display:inline-block;width:20px;height:20px;border-radius:4px;background:' + ${s.badgeText} + ';border:1px solid #ddd;'" title="Text colour"></span>
+                                <small class="text-muted" th:text="${s.badgeBg} + ' / ' + ${s.badgeText}"></small>
+                            </div>
+                        </td>
+                        <td th:text="${s.sortOrder}"></td>
+                        <td>
+                            <span th:if="${s.active}"  class="role-badge role-CREATOR">Active</span>
+                            <span th:unless="${s.active}" class="role-badge role-VIEWER">Inactive</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/admin/statuses/{id}/edit(id=${s.id})}"
+                               class="btn btn-warning btn-sm me-1">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <form th:action="@{/admin/statuses/{id}/delete(id=${s.id})}"
+                                  method="post" style="display:inline"
+                                  onsubmit="return confirm('Delete status \'' + [[${s.label}]] + '\'?')">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <small class="text-muted">
+            <i class="bi bi-info-circle me-1"></i>
+            The <strong>Code</strong> is stored in the database and must match existing records.
+            Changing a code that is already in use will cause those records to show an unlabelled badge.
+        </small>
+    </div>
+
+  </div><!-- /page-body -->
+</div><!-- /main-content -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

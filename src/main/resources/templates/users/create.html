@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Add User')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+<div id="main-content">
+  <header th:replace="~{fragments/layout :: topbar('Add New User')}"></header>
+  <div class="page-body">
+
+    <div class="card" style="max-width: 560px;">
+        <div class="card-header-dark">
+            <i class="bi bi-person-plus me-2"></i>Create User Account
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/users/create}" th:object="${appUser}" method="post" novalidate>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control"
+                           th:field="*{fullName}"
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                           placeholder="e.g. Jane Smith"/>
+                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control"
+                           th:field="*{username}"
+                           th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                           placeholder="Unique login username" autocomplete="off"/>
+                    <div class="invalid-feedback" th:errors="*{username}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control"
+                           name="rawPassword"
+                           placeholder="Minimum 6 characters" autocomplete="new-password"/>
+                    <div class="form-text">Password will be stored securely (BCrypt).</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Role <span class="text-danger">*</span></label>
+                    <select class="form-select"
+                            th:field="*{role}"
+                            th:classappend="${#fields.hasErrors('role')} ? 'is-invalid'">
+                        <option value="">-- Select role --</option>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{role}"></div>
+                    <div class="form-text">
+                        VIEWER = view only &nbsp;|&nbsp;
+                        CREATOR = view + create &nbsp;|&nbsp;
+                        SUPER_ADMIN = full access
+                    </div>
+                </div>
+
+                <hr/>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-person-check me-1"></i>Create User
+                    </button>
+                    <a th:href="@{/admin/users}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+  </div><!-- /page-body -->
+</div><!-- /main-content -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

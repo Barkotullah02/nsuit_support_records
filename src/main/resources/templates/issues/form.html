@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Issue' : 'New Issue')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+<div id="main-content">
+  <header th:replace="~{fragments/layout :: topbar(${isEdit} ? 'Edit Issue' : 'New Issue')}"></header>
+  <div class="page-body">
+
+    <div class="card" style="max-width: 700px;">
+        <div class="card-header-dark">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            <span th:text="${isEdit} ? 'Edit Issue' : 'Create New Issue'"></span>
+        </div>
+        <div class="card-body">
+            <form th:action="${isEdit} ? @{/admin/issues/{id}/edit(id=${issue.id})} : @{/admin/issues/create}"
+                  th:object="${issue}" method="post" novalidate>
+
+                <div class="row g-3">
+
+                    <!-- Description -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">
+                            Issue Description <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control"
+                                  th:field="*{description}"
+                                  th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                                  rows="3"
+                                  placeholder="e.g., Laptop won't start after Windows update"
+                                  maxlength="500"></textarea>
+                        <div class="form-text">
+                            Describe the IT issue. This will appear in the autocomplete dropdown when creating support records.
+                        </div>
+                        <div class="invalid-feedback" th:errors="*{description}"></div>
+                    </div>
+
+                    <!-- Active -->
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox"
+                                   th:field="*{active}" id="activeCheck"/>
+                            <label class="form-check-label fw-semibold" for="activeCheck">
+                                Active (visible in autocomplete)
+                            </label>
+                            <div class="form-text">
+                                Only active issues will appear in the autocomplete suggestions when creating new records.
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr class="my-3"/>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-floppy me-1"></i>
+                        <span th:text="${isEdit} ? 'Update Issue' : 'Create Issue'"></span>
+                    </button>
+                    <a th:href="@{/admin/issues}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-3" style="max-width: 700px;">
+        <i class="bi bi-lightbulb me-2"></i>
+        <strong>Tip:</strong> Keep issue descriptions clear and specific. Users will see these in a dropdown list when creating support records.
+        Examples: "VPN connection failed", "Cannot access shared drive", "Printer not responding"
+    </div>
+
+  </div><!-- /page-body -->
+</div><!-- /main-content -->
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
