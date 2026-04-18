@@ -1,0 +1,14 @@
+# Local session/cookie artifacts
+cookie.txt
+
+# Local runtime logs
+dev.log
+dev-debug.log
+*.log
+
+# Local secret overrides (if used)
+src/main/resources/application-local.properties
+src/main/resources/application-secrets.properties
+
+# Uploaded record artifacts
+uploads/records/
